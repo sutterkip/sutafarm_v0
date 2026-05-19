@@ -1,0 +1,5 @@
+# Replace example.com with your domain after DNS points to the Google Cloud VM.
+# Use :80 temporarily if you only want to test by external IP address.
+example.com {
+    reverse_proxy 127.0.0.1:8000
+}

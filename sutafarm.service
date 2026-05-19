@@ -1,0 +1,15 @@
+[Unit]
+Description=Sutafarm Flask Website
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/sutafarm
+EnvironmentFile=/opt/sutafarm/.env
+ExecStart=/opt/sutafarm/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 wsgi:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
