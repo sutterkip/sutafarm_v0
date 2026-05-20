@@ -13,28 +13,28 @@ mail = Mail()
 GOAT_DATA = [
     {
         "name": "Boer Billy",
-        "price": "$250",
+        "price": "$450",
         "status": "Available",
         "status_class": "available",
         "img": "/static/goats/goat1.jpg",
     },
     {
         "name": "Nubian Nelly",
-        "price": "$220",
+        "price": "$380",
         "status": "Sold",
         "status_class": "sold",
         "img": "/static/goats/goat2.jpg",
     },
     {
         "name": "Kiko King",
-        "price": "$275",
+        "price": "$400",
         "status": "Available",
         "status_class": "available",
         "img": "/static/goats/goat3.jpg",
     },
     {
         "name": "Alpine Alice",
-        "price": "$200",
+        "price": "$350",
         "status": "Available",
         "status_class": "available",
         "img": "/static/goats/goat4.jpg",
@@ -110,8 +110,12 @@ def register_routes(app):
             contact=contact,
             message_body=message_body,
         )
-        db.session.add(inquiry)
-        db.session.commit()
+        try:
+            db.session.add(inquiry)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Inquiry database save failed.")
 
         send_inquiry_email(app, inquiry)
         return redirect(
@@ -156,7 +160,10 @@ Message:
         recipients=[recipient],
         body=body,
     )
-    mail.send(msg)
+    try:
+        mail.send(msg)
+    except Exception:
+        app.logger.exception("Inquiry email failed.")
 
 
 BASE_STYLES = """
@@ -412,7 +419,7 @@ body {
 .hero-bg {
     position: absolute;
     inset: 0;
-    background-image: url("/static/site/hero.jpg");
+    background-image: url("/static/site/ai-hero-goats.jpg");
     background-size: cover;
     background-position: center 30%;
     filter: brightness(0.45);
@@ -642,6 +649,7 @@ section { padding: 90px 40px; }
 }
 .inquire-btn,
 .inquiry-form button {
+    display: block;
     width: 100%;
     padding: 12px 16px;
     background: var(--gold);
@@ -653,6 +661,8 @@ section { padding: 90px 40px; }
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
     transition: background 0.25s, transform 0.2s;
 }
 .inquire-btn:hover,
@@ -863,7 +873,7 @@ MARKET_TEMPLATE = f"""
                 </div>
             </div>
             <div class="product-card">
-                <img src="/static/site/product-vegetables.jpg" alt="Vegetables">
+                <img src="/static/site/ai-farm-products.jpg" alt="Vegetables and farm products">
                 <div class="product-card-body">
                     <h3>Vegetables</h3>
                     <p>Seasonal, garden-fresh vegetables grown right on our farm. Pure, natural, and picked at peak freshness.</p>
@@ -884,13 +894,15 @@ MARKET_TEMPLATE = f"""
                     <h3>{{{{ goat.name }}}}</h3>
                     <p class="price">{{{{ goat.price }}}}</p>
                     <span class="status {{{{ goat.status_class }}}}">{{{{ goat.status }}}}</span>
-                    <button
+                    {{% if goat.status_class == "sold" %}}
+                    <button class="inquire-btn" disabled>Sold</button>
+                    {{% else %}}
+                    <a
                         class="inquire-btn"
+                        href="#contact"
                         onclick="openContactForm({{{{ goat.name|tojson }}}})"
-                        {{% if goat.status_class == "sold" %}}disabled{{% endif %}}
-                    >
-                        {{% if goat.status_class == "sold" %}}Sold{{% else %}}Send Inquiry{{% endif %}}
-                    </button>
+                    >Send Inquiry</a>
+                    {{% endif %}}
                 </div>
             </div>
             {{% endfor %}}
@@ -903,7 +915,7 @@ MARKET_TEMPLATE = f"""
         <div class="section-line"></div>
         <div class="gallery-grid">
             <div class="gallery-item tall"><img src="/static/site/gallery-1.jpg" alt="Goats grazing"></div>
-            <div class="gallery-item"><img src="/static/site/gallery-2.jpg" alt="Goats in pasture"></div>
+            <div class="gallery-item"><img src="/static/site/ai-gallery-goats.jpg" alt="Goats near a pasture fence"></div>
             <div class="gallery-item"><img src="/static/site/gallery-3.jpg" alt="Baby lamb"></div>
             <div class="gallery-item"><img src="/static/site/gallery-4.jpg" alt="Herd grazing"></div>
             <div class="gallery-item"><img src="/static/site/gallery-5.jpg" alt="Large herd in field"></div>
